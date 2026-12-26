@@ -20,7 +20,9 @@ use std::time::{Duration, Instant};
 use rusqlite::{Connection, params};
 use zeroize::Zeroizing;
 
+use crate::app_log::{AppLogEvent, record_beside};
 use crate::error::{CoreError, CoreResult};
+use crate::secret::raw_key_sql;
 
 pub(crate) mod accounts;
 mod backup;
@@ -470,6 +472,7 @@ impl Vault {
         }
         self.conn.clear_poison();
         eprintln!("vault: recovered the connection after a panic");
+        record_beside(&self.path, AppLogEvent::VaultRecovered);
         Ok(conn)
     }
 
@@ -488,7 +491,7 @@ impl Vault {
         #[cfg(test)]
         crate::test_support::fast_password_hashing();
         // Raw key syntax: x'..hex..' -> no PBKDF2 on every open, key comes from Keychain.
-        let pragma = Zeroizing::new(format!("PRAGMA key = \"x'{}'\";", hex::encode(key)));
+        let pragma = raw_key_sql("PRAGMA key = \"x'", key, "'\";");
         conn.execute_batch(&pragma)?;
         // Best effort: lock + wipe SQLCipher's in-memory key/page buffers.
         // Not in unit tests: the mlock/munlock on every allocation makes the
@@ -932,7 +935,7 @@ impl Vault {
                 message: "master key must be at least 16 bytes".into(),
             });
         }
-        let pragma = Zeroizing::new(format!("PRAGMA rekey = \"x'{}'\";", hex::encode(&*key)));
+        let pragma = raw_key_sql("PRAGMA rekey = \"x'", &key, "'\";");
         self.db()?.execute_batch(&pragma)?;
         *self.kept_key() = key;
         Ok(())
@@ -942,7 +945,7 @@ impl Vault {
     /// (replacing it), for the sync folder. Runs under the connection lock,
     /// so concurrent writes never end up half in the copy.
     pub fn write_snapshot(&self, dest_path: String) -> Result<(), CoreError> {
-        let raw_key = Zeroizing::new(format!("x'{}'", hex::encode(&**self.kept_key())));
+        let raw_key = raw_key_sql("x'", &self.kept_key(), "'");
         self.export_to(&dest_path, &raw_key)
     }
 
@@ -1142,6 +1145,7 @@ mod poison_tests {
     #[test]
     fn panic_under_the_lock_rolls_back_and_recovers() {
         let dir = crate::test_support::TempDir::new("gc-poison");
+        let log = crate::app_log::AppLog::open(dir.path().to_string_lossy().into());
         let v = Vault::open(dir.join("v.db").to_string_lossy().into(), vec![5u8; 32]).unwrap();
         let res = catch_unwind(AssertUnwindSafe(|| {
             let db = v.db().unwrap();
@@ -1161,6 +1165,9 @@ mod poison_tests {
             .query_row("SELECT count(*) FROM account_groups", [], |r| r.get(0))
             .unwrap();
         assert_eq!(groups, 0);
+        let entries = log.entries();
+        assert_eq!(entries.len(), 1, "{entries:?}");
+        assert!(entries[0].message.contains("Absturz im Core"));
         db.execute_batch("ATTACH DATABASE ':memory:' AS other KEY ''")
             .unwrap();
         drop(db);

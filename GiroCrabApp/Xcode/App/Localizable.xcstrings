@@ -21105,6 +21105,17 @@
         }
       }
     },
+    "Gesamtverlauf" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total history"
+          }
+        }
+      }
+    },
     "Geschenk" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -33160,6 +33171,17 @@
         }
       }
     },
+    "Nur Summe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total only"
+          }
+        }
+      }
+    },
     "Nur Symbol" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -35466,6 +35488,17 @@
         }
       }
     },
+    "Programm ohne eindeutige Kennung" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plan without a unique ID"
+          }
+        }
+      }
+    },
     "Programme auf diesem Mac, die Sie einrichten, können ausgewählte Konten, Buchungen, Kategorien und Summen lesen. Sie können nichts ändern (außer Kategorien und Tags setzen, Aufteilungen ändern und Regeln anlegen, wenn Sie das unten erlauben), keine Zahlungen auslösen und sehen keine Zugangsdaten. Der Zugriff besteht nur, solange GiroCrab läuft und der Tresor entsperrt ist." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -36725,6 +36758,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tangible assets by position"
+          }
+        }
+      }
+    },
+    "Sachwerte-Verlauf" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tangible Assets history"
           }
         }
       }
@@ -44968,6 +45012,17 @@
         }
       }
     },
+    "Zeigt nur diese Reihe und filtert die Liste" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows only this series and filters the list"
+          }
+        }
+      }
+    },
     "Zeigt unter dem Kontostand, wann das Konto zuletzt abgerufen wurde, mit der ganzen Bankverbindung oder einzeln. Nur in der Ansicht eines einzelnen Kontos und bei ausgeklapptem Kopfbereich. Auch im Menü Ansicht umschaltbar." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -46579,6 +46634,17 @@
         }
       }
     },
+    "keine vollständige Programmübersicht" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no complete plan overview"
+          }
+        }
+      }
+    },
     "manuell" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -46919,6 +46985,17 @@
         }
       }
     },
+    "ungültige Antwort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "invalid response"
+          }
+        }
+      }
+    },
     "unlesbar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -46937,6 +47014,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "irregular"
+          }
+        }
+      }
+    },
+    "unvollständige Programmdetails" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "incomplete plan details"
           }
         }
       }

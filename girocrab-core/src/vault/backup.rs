@@ -11,9 +11,11 @@ use rusqlite::{Connection, params};
 use zeroize::Zeroizing;
 
 use super::Vault;
+use crate::app_log::{AppLogCause, AppLogEvent, record_beside};
 use crate::error::{CoreError, CoreResult};
 use crate::i18n::tr;
 use crate::schema::has_table;
+use crate::secret::raw_key_sql;
 
 /// Shortest password `write_backup` accepts (the macOS dialog requires the same).
 pub(crate) const MIN_BACKUP_PASSWORD_CHARS: usize = 8;
@@ -286,7 +288,7 @@ impl Vault {
         let version: i64 = conn
             .query_row("PRAGMA user_version", [], |r| r.get(0))
             .unwrap_or(0);
-        let hex_key = Zeroizing::new(format!("x'{}'", hex::encode(key)));
+        let hex_key = raw_key_sql("x'", key, "'");
         let copied = conn
             .execute(
                 "ATTACH DATABASE ?1 AS prefints KEY ?2",
@@ -295,12 +297,20 @@ impl Vault {
             .and_then(|_| Self::export_at_once(conn, "SELECT sqlcipher_export('prefints')"))
             .and_then(|_| conn.execute_batch(&format!("PRAGMA prefints.user_version = {version}")));
         let _ = conn.execute_batch("DETACH DATABASE prefints");
-        let renamed = copied.is_ok() && std::fs::rename(&tmp, &dest).is_ok();
+        let failure = match copied {
+            Err(_) => Some(AppLogCause::Database),
+            Ok(()) => std::fs::rename(&tmp, &dest)
+                .err()
+                .map(|e| AppLogCause::File {
+                    code: e.raw_os_error(),
+                }),
+        };
         remove_with_sidecars(&tmp);
-        if !renamed {
+        if let Some(cause) = failure {
             eprintln!("vault: pre-FinTS safety backup failed");
+            record_beside(vault_path, AppLogEvent::SafetyBackupFailed { cause });
         }
-        renamed
+        failure.is_none()
     }
 
     /// Copies the backup into `staging` under the device key, then over the
